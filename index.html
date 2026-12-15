@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compost Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1a1a18; }
+    h1 { color: #2d6a4f; }
+    section { margin-bottom: 2rem; }
+    form.inline { display: flex; gap: .5rem; flex-wrap: wrap; }
+    input { padding: .45rem .6rem; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: .45rem .9rem; border: 0; border-radius: 6px; background: #2d6a4f; color: #fff; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #e0dfd8; }
+    .flash { padding: .6rem .8rem; border-radius: 6px; margin-bottom: .5rem; }
+    .flash.success { background: #e3f4ea; }
+    .flash.error { background: #fde8e8; }
+    .notes li { color: #5a5a52; }
+    .sort a { margin-right: .75rem; }
+    .sort a.active { font-weight: 700; text-decoration: none; }
+    img.graph { max-width: 100%; border: 1px solid #e0dfd8; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Compost Tracker</h1>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+
+  <section>
+    <h2>Add an entry</h2>
+    <form class="inline" action="{{ url_for('add_entry') }}" method="post">
+      <input name="item" placeholder="Item (e.g. banana peels)" required>
+      <input name="weight" type="number" step="any" min="0" placeholder="Weight (kg)" required>
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Search</h2>
+    <form class="inline" action="{{ url_for('search_log') }}" method="post">
+      <input name="query" placeholder="Search by item" required>
+      <button type="submit">Search</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Log ({{ logs|length }})</h2>
+    <p class="sort">Sort by:
+      <a href="{{ url_for('home', sort='date') }}" class="{{ 'active' if sort_by == 'date' }}">Date</a>
+      <a href="{{ url_for('home', sort='weight') }}" class="{{ 'active' if sort_by == 'weight' }}">Weight</a>
+    </p>
+    {% if logs %}
+      <table>
+        <tr><th>Item</th><th>Weight (kg)</th><th>Date</th></tr>
+        {% for id, item, weight, date in logs %}
+          <tr><td>{{ item }}</td><td>{{ '%g' % weight }}</td><td>{{ date }}</td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>No entries yet. Add your first one above.</p>
+    {% endif %}
+  </section>
+
+  {% if logs %}
+  <section>
+    <h2>Trends</h2>
+    <img class="graph" src="{{ url_for('graph_png') }}" alt="Compost weight per day">
+  </section>
+  {% endif %}
+
+  <section>
+    <h2>Notifications</h2>
+    {% if notifications %}
+      <ul class="notes">{% for note in notifications %}<li>{{ note }}</li>{% endfor %}</ul>
+    {% else %}
+      <p>No notifications yet.</p>
+    {% endif %}
+  </section>
+
+  <p><a href="{{ url_for('compost_sites') }}">Find nearby compost sites</a></p>
+</body>
+</html>

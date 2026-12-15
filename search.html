@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search results - Compost Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1a1a18; }
+    h1 { color: #2d6a4f; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #e0dfd8; }
+  </style>
+</head>
+<body>
+  <h1>Search results</h1>
+  <p>Query: <strong>{{ query or "(empty)" }}</strong> &middot; {{ results|length }} match{{ '' if results|length == 1 else 'es' }}</p>
+  {% if results %}
+    <table>
+      <tr><th>Item</th><th>Weight (kg)</th><th>Date</th></tr>
+      {% for id, item, weight, date in results %}
+        <tr><td>{{ item }}</td><td>{{ '%g' % weight }}</td><td>{{ date }}</td></tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No matching entries.</p>
+  {% endif %}
+  <p><a href="{{ url_for('home') }}">&larr; Back to the log</a></p>
+</body>
+</html>
