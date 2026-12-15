@@ -278,4 +278,8 @@ initialize_db()
 if __name__ == "__main__":
     start_notifier()
     # The reloader would start the notifier thread twice, so it stays off.
-    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", use_reloader=False)
+       app.run(
+        port=int(os.environ.get("PORT", 5001)),
+        debug=os.environ.get("FLASK_DEBUG") == "1",
+        use_reloader=False,
+    )
